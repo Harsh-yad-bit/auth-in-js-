@@ -1,4 +1,5 @@
 import ApiResponse from "../../common/utils/Api.Response.js"
+
 import * as authService from "./auth.service.js"
 const register=async(req,res)=>{
   const user=await authService.register(req.body)
@@ -15,13 +16,17 @@ res.cookie("refreshToken", user.refreshToken,{
   httpOnly:true,
   secure:true
 })
+
+
 return res.status(200).json({
   message: user.message,
+  a:"user have client id ",
   needsVerification: false
 });
 }
 return res.status(200).json({
   message: user.message,
+    a:"user have client id ",
   needsVerification: true
 });
 }

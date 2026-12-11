@@ -1,7 +1,9 @@
 import ApiError from "../../common/utils/Api.Error.js"
 import { CreateHash, GenrateAccessToken, GenrateRefreshToken, OTP } from "../../common/utils/jwt.utils.js"
 import USER from "./auth.model.js"
-import sendMail from "../../common/utils/mail.js"
+import {sendMail} from "../../common/utils/mail.js"
+import USERCLIENT from "./clientuser.model.js"
+
 
 const register=async({firstName,lastName,email,password})=>{
 const userExist=await USER.findOne({email})
@@ -19,7 +21,7 @@ delete userobj.refreshToken
 return userobj
 }
 
-const login=async({email,password})=>{
+const login=async({email,password,ci})=>{
 const userExist=await USER.findOne({email}).select("+password")
 
 if(!userExist) throw ApiError.badrequest("user not exist Please Singup  ")
@@ -54,6 +56,15 @@ userExist.isVerified=true
 await userExist.save({
   validateBeforeSave:false
 })
+// short code 
+
+const userclient = await USERCLIENT.create({
+  email,
+  clientId:ci,
+  userId:userExist._id,
+
+shortcode:accessToken
+})
 
 return {
 accessToken,refreshToken,message:"user is verified"
@@ -86,6 +97,7 @@ userExist.isVerified=true
 await userExist.save({
   validateBeforeSave:false
 })
+const userobj =userExist.toObject()
 
 return {
 accessToken,refreshToken,message:"user is verified"

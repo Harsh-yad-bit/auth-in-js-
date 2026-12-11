@@ -1,6 +1,8 @@
 
 import bcrypt from "bcrypt"
 import mongoose from "mongoose";
+import CLIENT from "../oauth/model.js";
+import crypto from "crypto"
 
 const userSchema = new mongoose.Schema({
   firstName:{
@@ -60,5 +62,6 @@ this.password=hashPassword
 userSchema.methods.comparePassword=async function(pass){
 return await bcrypt.compare(pass,this.password)
 }
+
 const USER = mongoose.model("user",userSchema)
 export default USER

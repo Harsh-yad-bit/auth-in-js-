@@ -1,5 +1,17 @@
 import crypto from "crypto"
 import jwt from "jsonwebtoken"
+import { privateJwk, publicJwk } from "../../../publick.key.js";
+
+const privateKey = crypto.createPrivateKey({
+  key: privateJwk,
+  format: "jwk"
+});
+
+const publicKey = crypto.createPublicKey({
+  key: publicJwk,
+  format: "jwk"
+});
+
 
 const genrateResetToken=()=>{
 const rawtoken =crypto.randomBytes(32).toString("hex")
@@ -10,7 +22,8 @@ const hashed=(data)=>{
   return crypto.createHash("sha256").update(data).digest("hex")
 }
 const GenrateAccessToken=(payload)=>{
-return jwt.sign(payload,process.env.ACCESS_TOKEN_SCERET,{
+return jwt.sign(payload,privateKey,{
+     algorithm: "RS256",
   expiresIn:process.env.ACCESS_TOKEN_EXPIRE_IN||"15m"
 })
 }
@@ -20,7 +33,9 @@ return jwt.sign(payload,process.env.REFRESH_TOKEN_SCERET,{
 })
 }
 const VerifyAccessToken=(token)=>{
-return jwt.verify(token,process.env.ACCESS_TOKEN_SCERET)
+return jwt.verify(token,publicKey,{
+     algorithm: "RS256",
+})
 }
 const VerfiyRefreshToken=(token)=>{
 return jwt.verify(token,process.env.REFRESH_TOKEN_SCERET)
@@ -36,7 +51,11 @@ const CreateHash=(token)=>{
   return crypto.createHash("sha256").update(token).digest("hex")
 }
 
-console.log(rawtoken())
+
+
+
+
+
 export {genrateResetToken,hashed,
-  GenrateAccessToken,GenrateRefreshToken,VerfiyRefreshToken,VerifyAccessToken,rawtoken,OTP,CreateHash
+  GenrateAccessToken,GenrateRefreshToken,VerfiyRefreshToken,VerifyAccessToken,rawtoken,OTP,CreateHash,publicKey
 }
